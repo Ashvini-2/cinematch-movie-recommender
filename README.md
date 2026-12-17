@@ -2,7 +2,7 @@
 
 CineMatch is a content-based movie discovery and recommendation platform built with **Streamlit**, **Scikit-learn**, and the **OMDb API**. Search movies by title or genre, explore random picks, inspect rich movie cards with ratings and match explanations, and save favourites to your watchlist.
 
-> **Live Demo:** _Add your Streamlit Community Cloud URL here after deploying_
+> **Live Demo:** (https://cinematch-movie-recommender-74.streamlit.app/)
 
 ## Features
 
