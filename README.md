@@ -16,10 +16,7 @@ CineMatch is a content-based movie discovery and recommendation platform built w
 
 ## Screenshots
 
-> _Optional: Add screenshots in a `screenshots/` folder and link them here:_
-> ```markdown
-> ![Home Page](screenshots/home.png)
-> ![Recommendations](screenshots/recommendations.png)
+> ![Home Page](src/homepage.jpeg)
 > ```
 
 ## Tech Stack
