@@ -7,7 +7,7 @@ CineMatch is a content-based movie discovery and recommendation platform built w
 ## Features
 
 - **Search & Genre Filtering:** Search across the catalog by title/keyword, narrow results with multi-select genre filters, and jump straight from search results to similar titles via **Find Similar**.
-- **Content-Based Recommendations:** Ranks the top 7 similar movies using precomputed cosine similarity scores (`tfidf_matrix.pkl`) built with TF-IDF vectorization.
+- **Content-Based Recommendations:** Ranks the top 7 similar movies across 4,387 titles using cosine similarity computed on the fly from the TF-IDF feature matrix (`tfidf_matrix.pkl`).
 - **Recommendation Explanations:** Displays match percentage badges and a **Why this match** summary based on shared genres, directors, cast, keywords, or plot themes (with automatic OMDb fallback).
 - **Rich Movie Cards:** Shows posters (with custom fallback placeholders), IMDb rating, Rotten Tomatoes score, Metascore, release year, runtime, age rating, genre chips, plot synopsis, director, cast, and direct IMDb links.
 - **Surprise Me & Reset:** Instantly recommends a random movie seed (respecting active genre filters) or clears all inputs and results back to the default Home state with **Reset**.
@@ -33,28 +33,27 @@ CineMatch is a content-based movie discovery and recommendation platform built w
 ## Project Structure
 
 ```text
-Movie-recommendation-system/
+cinematch-movie-recommender/
 ├── .streamlit/
 │   └── config.toml         # Custom dark theme configuration
 ├── src/
 │   ├── main.py             # Streamlit UI, search, routing & styling
-│   ├── recommend.py        # Model loading, similarity scoring & explanations
-│   └── omdb_utils.py       # OMDb API metadata helper
-├── df_cleaned.pkl          # Preprocessed movie dataset
-├── tfidf_matrix.pkl          # Precomputed cosine similarity matrix
+│   ├── recommend.py        # Model loading, on-the-fly similarity & explanations
+│   ├── omdb_utils.py       # OMDb API metadata helper
+│   ├── preprocess.py       # Data preprocessing & TF-IDF generation script
+│   ├── df_cleaned.pkl      # Preprocessed movie dataset (4.5 MB)
+│   └── tfidf_matrix.pkl    # TF-IDF sparse feature matrix (1.4 MB)
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-*(Adjust paths above if your `.pkl` files or `omdb_utils.py` live in a different folder.)*
-
 ## Run Locally
 
 1. **Clone the repository**
    ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/<your-repo>.git
-   cd <your-repo>
+   git clone [https://github.com/Ashvini-2/cinematch-movie-recommender.git](https://github.com/Ashvini-2/cinematch-movie-recommender.git)
+   cd cinematch-movie-recommender
    ```
 
 2. **Create a virtual environment (recommended)**
@@ -70,18 +69,18 @@ Movie-recommendation-system/
 
 4. **Configure your OMDb API key**
 
-   Get a free API key from [omdbapi.com](https://www.omdbapi.com/apikey.aspx), then configure **either**:
+   Get a free API key from [omdbapi.com](https://www.omdbapi.com/apikey.aspx), then configure **one** of the following:
    - **`config.json`** in the project root (or inside `src/`):
      ```json
      {
        "OMDB_API_KEY": "your_omdb_api_key_here"
      }
      ```
-   - **Or** **`.streamlit/secrets.toml`**:
+   - **`.streamlit/secrets.toml`**:
      ```toml
      OMDB_API_KEY = "your_omdb_api_key_here"
      ```
-   - **Or** set an environment variable:
+   - **Environment variable**:
      ```bash
      export OMDB_API_KEY="your_omdb_api_key_here"
      ```
@@ -93,9 +92,9 @@ Movie-recommendation-system/
 
 ## Deploy on Streamlit Community Cloud
 
-1. Push your repository to GitHub (make sure `config.json` and `.streamlit/secrets.toml` are excluded).
+1. Push your repository to GitHub (make sure `config.json`, `.streamlit/secrets.toml`, and `src/cosine_sim.pkl` are excluded).
 2. Sign in to [share.streamlit.io](https://share.streamlit.io/) and click **New app**.
-3. Select your repository, branch (`main`), and main file path: `src/main.py`.
+3. Select `Ashvini-2/cinematch-movie-recommender`, branch (`main`), and main file path: `src/main.py`.
 4. Open **Advanced settings** (or **Settings → Secrets**) and add:
    ```toml
    OMDB_API_KEY = "your_omdb_api_key_here"
@@ -104,7 +103,7 @@ Movie-recommendation-system/
 
 ## Acknowledgements & My Contributions
 
-The initial ML recommendation pipeline (data preprocessing, TF-IDF vectorization, cosine similarity matrix, and basic OMDb setup) was adapted from a YouTube tutorial: **[Project 24: Build a Movie Recommendation App using Python | AI Project for Beginners]** by **[Siddhardhan]** — _[[Youtube tutorial](https://youtu.be/Zc4CcUkYKJk)]_.
+The initial ML recommendation pipeline (data preprocessing, TF-IDF vectorization, cosine similarity matrix, and basic OMDb setup) was adapted from a YouTube tutorial: **Project 24: Build a Movie Recommendation App using Python | AI Project for Beginners** by **Siddhardhan** — [YouTube tutorial](https://youtu.be/Zc4CcUkYKJk).
 
 **Enhancements & features I built myself:**
 - Redesigned the full Streamlit UI with a custom dark theme (Jet Black, Cerulean Blue & Neon Rose)
@@ -112,10 +111,11 @@ The initial ML recommendation pipeline (data preprocessing, TF-IDF vectorization
 - Added keyword search, multi-select genre filtering, a **Find Similar** flow from search results, and a **Reset** button
 - Expanded `omdb_utils.py` and movie cards with IMDb/Rotten Tomatoes/Metascore ratings, release year, runtime, age rating, genre chips, director, cast, IMDb links, and poster fallbacks
 - Added recommendation match scores and **"Why this match"** explanations across `recommend.py` and `main.py`
+- Optimized deployment by switching from a 147 MB precomputed `cosine_sim.pkl` to on-the-fly similarity calculation using the 1.4 MB `tfidf_matrix.pkl` and `pathlib`-based paths
 - Configured secure API key handling (`st.secrets` / environment variables / local `config.json`) for deployment
 
 ## Notes
 
-- `config.json`, `.streamlit/secrets.toml`, and `recommend.log` are excluded from version control via `.gitignore`.
-- Make sure `df_cleaned.pkl` and `tfidf_matrix.pkl` sit in the directory from which `streamlit run` is invoked (the project root by default), since `recommend.py` loads them via relative paths.
+- `config.json`, `.streamlit/secrets.toml`, log files (`*.log`), and the large `src/cosine_sim.pkl` are excluded from version control via `.gitignore`.
+- `df_cleaned.pkl` and `tfidf_matrix.pkl` live inside `src/`, and `src/recommend.py` loads them relative to its own path via `pathlib`, so the app runs cleanly from the project root or on Streamlit Community Cloud.
 - Watchlist items persist for the duration of the active Streamlit session.
